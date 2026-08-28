@@ -1,0 +1,28 @@
+{
+  "name": "job-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Radar de ofertas 100% remotas para perfiles junior (GetOnBoard, Chiletrabajos)",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx src/index.ts",
+    "dry": "tsx src/index.ts --dry",
+    "dump:gob": "tsx src/scripts/dump-getonboard.ts",
+    "test:classifier": "tsx src/scripts/test-classifier.ts",
+    "typecheck": "tsc --noEmit",
+    "audit": "tsx src/scripts/audit.ts",
+    "test:ct": "tsx src/scripts/test-chiletrabajos.ts",
+    "probe:ct": "tsx src/scripts/probe-chiletrabajos.ts",
+    "test": "tsx src/scripts/test-classifier.ts && tsx src/scripts/test-chiletrabajos.ts"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "dotenv": "^16.4.7",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

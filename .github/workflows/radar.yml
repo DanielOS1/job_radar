@@ -1,0 +1,46 @@
+# Corre el radar en un cron cada 3 horas y permite dispararlo a mano
+# (workflow_dispatch). La VM es efímera: el último paso commitea data/
+# (seen.json + historial.csv) de vuelta al repo para persistir el estado.
+name: Job Radar
+
+on:
+  schedule:
+    # Cada 3 horas (UTC). GitHub puede atrasarse 10-30 min: irrelevante aquí.
+    - cron: '0 */3 * * *'
+  # Habilita el botón "Run workflow" en la pestaña Actions para probar a mano.
+  workflow_dispatch:
+
+# Necesario para que el job pueda commitear data/ de vuelta al repo.
+permissions:
+  contents: write
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar el repo
+        uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Correr el radar
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: npm start
+
+      - name: Guardar estado (seen.json + historial.csv)
+        run: |
+          git config user.name  "job-radar-bot"
+          git config user.email "actions@github.com"
+          git add data/
+          # Si no hubo cambios, no falla el workflow.
+          git diff --staged --quiet || git commit -m "chore: actualizar estado del radar [skip ci]"
+          git push
